@@ -11,8 +11,9 @@ public sealed class StudentHistory : IReadOnlyStudentHistory
 
     public void Record(int day, IReadOnlyList<bool> attended, IReadOnlyList<bool> asked)
     {
-        if (attended.Count != Subjects.Count || asked.Count != Subjects.Count)
-            throw new ArgumentException($"Each day must contain data for all {Subjects.Count} subjects.");
+        var subjectCount = Enum.GetValues<Subject>().Length;
+        if (attended.Count != subjectCount || asked.Count != subjectCount)
+            throw new ArgumentException($"Each day must contain data for all {subjectCount} subjects.");
 
         if (day != DaysRecorded + 1)
             throw new InvalidOperationException($"Expected day {DaysRecorded + 1}, but received day {day}.");
@@ -24,7 +25,7 @@ public sealed class StudentHistory : IReadOnlyStudentHistory
 
     public bool? WasAsked(int day, Subject subject)
     {
-        int i = Index(day);
+        var i = Index(day);
         return _attended[i][(int)subject] ? _asked[i][(int)subject] : null;
     }
 

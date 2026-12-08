@@ -8,22 +8,22 @@ using SkipMaster.Strategy;
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-string strategyName = GetArg(args, "--strategy") ?? "bayes";
-int? seed = int.TryParse(GetArg(args, "--seed"), out var seedValue) ? seedValue : null;
-int runs = int.TryParse(GetArg(args, "--runs"), out var runsValue) && runsValue > 0 ? runsValue : 1;
+var strategyName = GetArg(args, "--strategy") ?? "bayes";
+var seed = int.TryParse(GetArg(args, "--seed"), out var seedValue) ? seedValue : (int?)null;
+var runs = int.TryParse(GetArg(args, "--runs"), out var runsValue) && runsValue > 0 ? runsValue : 1;
+var options = new SemesterOptions();
 
-ISkipStrategy strategy = strategyName.ToLowerInvariant() switch
+var strategy = strategyName.ToLowerInvariant() switch
 {
-    "bayes" => new BayesSkipStrategy(),
+    "bayes" => (ISkipStrategy)new BayesSkipStrategy(options.Days),
     "always" => new AlwaysAttendStrategy(),
     _ => throw new ArgumentException($"Unknown strategy '{strategyName}'. Available strategies: bayes, always.")
 };
 
-var options = new SemesterOptions();
 var totals = new List<int>();
-int expulsions = 0;
+var expulsions = 0;
 
-for (int i = 0; i < runs; i++)
+for (var i = 0; i < runs; i++)
 {
     var random = new SystemRandomSource(seed is null ? null : seed + i);
     var simulator = new SemesterSimulator(strategy, new TeacherRuleFactory(random), options);
@@ -55,6 +55,6 @@ if (runs > 1)
 
 static string? GetArg(string[] a, string name)
 {
-    int i = Array.IndexOf(a, name);
+    var i = Array.IndexOf(a, name);
     return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
 }

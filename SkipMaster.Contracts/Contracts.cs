@@ -1,5 +1,10 @@
 namespace SkipMaster.Contracts;
 
+public static class SemesterDefaults
+{
+    public const int Days = 100;
+}
+
 public enum Subject
 {
     Calculus,           

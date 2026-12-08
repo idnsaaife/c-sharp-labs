@@ -2,7 +2,7 @@ using SkipMaster.Contracts;
 
 namespace SkipMaster.Core;
 
-public sealed record SemesterOptions(int Days = 100);
+public sealed record SemesterOptions(int Days = SemesterDefaults.Days);
 
 public sealed record DayResult(
     int Day,
@@ -34,7 +34,7 @@ public sealed class SemesterSimulator : ISemesterSimulator
 
     private ITeacherRule[] _rules = [];
     private StudentHistory _history = new();
-    private bool[] _askedYesterday = new bool[Subjects.Count];
+    private bool[] _askedYesterday = new bool[Enum.GetValues<Subject>().Length];
 
     public SemesterSimulator(ISkipStrategy strategy, ITeacherRuleFactory ruleFactory, SemesterOptions options)
     {
@@ -58,12 +58,13 @@ public sealed class SemesterSimulator : ISemesterSimulator
     public void StartNewSemester()
     {
         var rules = _ruleFactory.CreateForSemester();
-        if (rules.Length != Subjects.Count)
-            throw new InvalidOperationException($"Not enough subjects rules for {Subjects.Count} teachers");
+        var subjectCount = Enum.GetValues<Subject>().Length;
+        if (rules.Length != subjectCount)
+            throw new InvalidOperationException($"Not enough subject rules for {subjectCount} teachers.");
 
         _rules = rules;
         _history = new StudentHistory();
-        _askedYesterday = new bool[Subjects.Count]; 
+        _askedYesterday = new bool[subjectCount];
         DaysPlayed = 0;
         TotalPleasure = 0;
         IsExpelled = false;
@@ -74,25 +75,26 @@ public sealed class SemesterSimulator : ISemesterSimulator
     {
         if (IsFinished) throw new InvalidOperationException("Semester ended");
 
-        int day = DaysPlayed + 1;
-        bool[] attend = _strategy.DecideDay(day, _history);
-        if (attend is null || attend.Length != Subjects.Count)
-            throw new InvalidOperationException($"The strategy must return one decision for each of the {Subjects.Count} subjects.");
+        var day = DaysPlayed + 1;
+        var attend = _strategy.DecideDay(day, _history);
+        var subjectCount = Enum.GetValues<Subject>().Length;
+        if (attend is null || attend.Length != subjectCount)
+            throw new InvalidOperationException($"The strategy must return one decision for each of the {subjectCount} subjects.");
 
-        var asked = new bool[Subjects.Count];
-        for (int s = 0; s < asked.Length; s++)
+        var asked = new bool[subjectCount];
+        for (var s = 0; s < asked.Length; s++)
             asked[s] = _rules[s].ShouldAsk(_askedYesterday);
 
-        bool expelled = false;
-        int skipped = 0;
-        for (int s = 0; s < asked.Length; s++)
+        var expelled = false;
+        var skipped = 0;
+        for (var s = 0; s < asked.Length; s++)
         {
             if (attend[s]) continue;
             skipped++;
             if (asked[s]) expelled = true;
         }
 
-        int gained;
+        var gained = 0;
         if (expelled)
         {
             TotalPleasure = 0; 

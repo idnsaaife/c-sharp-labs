@@ -8,5 +8,5 @@ public sealed class AlwaysAttendStrategy : ISkipStrategy
     public string Name => "AlwaysAttend";
 
     public bool[] DecideDay(int day, IReadOnlyStudentHistory history) =>
-        Enumerable.Repeat(true, Subjects.Count).ToArray();
+        Enumerable.Repeat(true, Enum.GetValues<Subject>().Length).ToArray();
 }
