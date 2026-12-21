@@ -14,5 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\SkipMaster.Core\SkipMaster.Core.csproj" />
     <ProjectReference Include="..\SkipMaster.Strategy\SkipMaster.Strategy.csproj" />
+    <ProjectReference Include="..\SkipMaster.Persistence\SkipMaster.Persistence.csproj" />
   </ItemGroup>
 </Project>
