@@ -1,0 +1,160 @@
+x-teacher-environment: &teacher-environment
+  ASPNETCORE_URLS: http://+:8080
+  HistoryService__BaseUrl: http://history-service:8080
+
+x-health: &health
+  test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+  interval: 2s
+  timeout: 2s
+  retries: 45
+
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: skipmaster
+      POSTGRES_USER: skipmaster
+      POSTGRES_PASSWORD: skipmaster
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - skipmaster-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skipmaster -d skipmaster"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  history-service:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.HistoryService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      SKIPMASTER_CONNECTION_STRING: Host=database;Port=5432;Database=skipmaster;Username=skipmaster;Password=skipmaster
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5100:8080"
+
+  teacher-calculus:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5101:8080"
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: Calculus
+      Teacher__RuleSecret: calculus-teacher-secret
+
+  teacher-linear-algebra:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: LinearAlgebra
+      Teacher__RuleSecret: linear-algebra-teacher-secret
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5102:8080"
+
+  teacher-discrete-math:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: DiscreteMath
+      Teacher__RuleSecret: discrete-math-teacher-secret
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5103:8080"
+
+  teacher-programming:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: Programming
+      Teacher__RuleSecret: programming-teacher-secret
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5104:8080"
+
+  teacher-physics:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: Physics
+      Teacher__RuleSecret: physics-teacher-secret
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5105:8080"
+
+  teacher-english:
+    healthcheck: *health
+    build:
+      context: .
+      dockerfile: SkipMaster.TeacherService/Dockerfile
+    environment:
+      <<: *teacher-environment
+      Teacher__Subject: English
+      Teacher__RuleSecret: english-teacher-secret
+    depends_on:
+      history-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5106:8080"
+
+  student-client:
+    build:
+      context: .
+      dockerfile: SkipMaster.StudentClient/Dockerfile
+    profiles: ["client"]
+    environment:
+      Semester__Days: "100"
+      Teachers__Calculus: http://teacher-calculus:8080
+      Teachers__LinearAlgebra: http://teacher-linear-algebra:8080
+      Teachers__DiscreteMath: http://teacher-discrete-math:8080
+      Teachers__Programming: http://teacher-programming:8080
+      Teachers__Physics: http://teacher-physics:8080
+      Teachers__English: http://teacher-english:8080
+    depends_on:
+      teacher-calculus: {condition: service_healthy}
+      teacher-linear-algebra: {condition: service_healthy}
+      teacher-discrete-math: {condition: service_healthy}
+      teacher-programming: {condition: service_healthy}
+      teacher-physics: {condition: service_healthy}
+      teacher-english: {condition: service_healthy}
+
+  database-app:
+    build:
+      context: .
+      dockerfile: SkipMaster.DatabaseApp/Dockerfile
+    profiles: ["database"]
+    environment:
+      SKIPMASTER_CONNECTION_STRING: Host=database;Port=5432;Database=skipmaster;Username=skipmaster;Password=skipmaster
+    depends_on:
+      database:
+        condition: service_healthy
+    command: ["new"]
+
+volumes:
+  skipmaster-postgres:

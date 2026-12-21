@@ -5,4 +5,10 @@
   <Project Path="SkipMaster.ConsoleApp/SkipMaster.ConsoleApp.csproj" />
   <Project Path="SkipMaster.HostApp/SkipMaster.HostApp.csproj" />
   <Project Path="SkipMaster.Tests/SkipMaster.Tests.csproj" />
+  <Project Path="SkipMaster.Persistence/SkipMaster.Persistence.csproj" />
+  <Project Path="SkipMaster.DatabaseApp/SkipMaster.DatabaseApp.csproj" />
+  <Project Path="SkipMaster.HttpContracts/SkipMaster.HttpContracts.csproj" />
+  <Project Path="SkipMaster.HistoryService/SkipMaster.HistoryService.csproj" />
+  <Project Path="SkipMaster.TeacherService/SkipMaster.TeacherService.csproj" />
+  <Project Path="SkipMaster.StudentClient/SkipMaster.StudentClient.csproj" />
 </Solution>

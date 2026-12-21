@@ -1,0 +1,32 @@
+x-queue: &queue
+  environment:
+    RabbitMq__Uri: amqp://skipmaster:skipmaster@rabbitmq:5672/
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: skipmaster
+      RABBITMQ_DEFAULT_PASS: skipmaster
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  history-service: *queue
+  teacher-calculus: *queue
+  teacher-linear-algebra: *queue
+  teacher-discrete-math: *queue
+  teacher-programming: *queue
+  teacher-physics: *queue
+  teacher-english: *queue
+
+volumes:
+  rabbit-data:
